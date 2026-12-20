@@ -261,7 +261,7 @@ favoriteButton.textContent = favorites.includes(recipe.name)
 favoriteButton.addEventListener("click", () => {
   toggleFavorite(recipe.name);
 });
-
+  
 card.append(
   image,
   title,
