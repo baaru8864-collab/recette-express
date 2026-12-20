@@ -1,5 +1,3 @@
-json
-
 {
   "name": "RecetteExpress",
   "short_name": "RecetteExpress",
@@ -8,7 +6,6 @@ json
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#fffdf5",
   "theme_color": "#58765c",
   "icons": [
