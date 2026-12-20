@@ -10,46 +10,61 @@ const recipes = [
     name: "Omelette au fromage",
     ingredients: ["Œufs", "Fromage"],
     time: 10,
-    description: "Une délicieuse omelette rapide.",
-    image: "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=600"
+    description: "Une délicieuse omelette rapide."
   },
   {
     name: "Pâtes à la tomate",
     ingredients: ["Pâtes", "Tomates", "Fromage"],
     time: 20,
-    description: "Un grand classique de la cuisine.",
-    image: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=600"
+    description: "Un grand classique."
   },
   {
     name: "Poulet au riz",
     ingredients: ["Poulet", "Riz", "Oignons"],
     time: 30,
-    description: "Un plat complet et savoureux.",
-    image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=600"
+    description: "Un plat complet et savoureux."
   },
   {
     name: "Gratin de pommes de terre",
     ingredients: ["Pommes de terre", "Fromage", "Crème fraîche"],
     time: 40,
-    description: "Un gratin gourmand.",
-    image: "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=600"
-  },
-  {
-    name: "Salade de tomates",
-    ingredients: ["Tomates", "Fromage"],
-    time: 10,
-    description: "Une salade fraîche et légère.",
-    image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600"
+    description: "Un gratin gourmand."
   }
 ];
 
 let selectedIngredients = [];
 
+let favorites = [];
+
+try {
+  favorites = JSON.parse(
+    localStorage.getItem("recetteExpressFavorites") || "[]"
+  );
+  if (!Array.isArray(favorites)) favorites = [];
+} catch (error) {
+  favorites = [];
+}
+
+function saveFavorites() {
+  localStorage.setItem(
+    "recetteExpressFavorites",
+    JSON.stringify(favorites)
+  );
+}
+
 function navigateTo(id) {
   const section = document.getElementById(id);
   if (section) {
-    section.scrollIntoView({ behavior: "smooth", block: "start" });
+    section.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
   }
+}
+
+function updateCount() {
+  const count = document.getElementById("selected-count");
+  if (count) count.textContent = selectedIngredients.length;
 }
 
 function renderIngredients(filter = "") {
@@ -62,6 +77,7 @@ function renderIngredients(filter = "") {
     .filter(item => item.toLowerCase().includes(filter.toLowerCase()))
     .forEach(item => {
       const button = document.createElement("button");
+
       button.type = "button";
       button.className = "ingredient" +
         (selectedIngredients.includes(item) ? " selected" : "");
@@ -77,6 +93,7 @@ function renderIngredients(filter = "") {
         renderIngredients(
           document.getElementById("ingredient-search")?.value || ""
         );
+
         updateCount();
       });
 
@@ -84,9 +101,52 @@ function renderIngredients(filter = "") {
     });
 }
 
-function updateCount() {
-  const count = document.getElementById("selected-count");
-  if (count) count.textContent = selectedIngredients.length;
+function toggleFavorite(recipeName) {
+  if (favorites.includes(recipeName)) {
+    favorites = favorites.filter(name => name !== recipeName);
+  } else {
+    favorites.push(recipeName);
+  }
+
+  saveFavorites();
+  findRecipes();
+  renderFavorites();
+}
+
+function createRecipeCard(recipe) {
+  const card = document.createElement("article");
+  card.className = "recipe-card";
+
+  const title = document.createElement("h3");
+  title.textContent = recipe.name;
+
+  const description = document.createElement("p");
+  description.textContent = recipe.description;
+
+  const time = document.createElement("p");
+  time.textContent = "⏱ " + recipe.time + " minutes";
+
+  const favoriteButton = document.createElement("button");
+  favoriteButton.type = "button";
+
+  function updateFavoriteButton() {
+    favoriteButton.textContent = favorites.includes(recipe.name)
+      ? "❤️ Retirer des favoris"
+      : "🤍 Ajouter aux favoris";
+  }
+
+  updateFavoriteButton();
+
+  favoriteButton.addEventListener("click", () => {
+    toggleFavorite(recipe.name);
+  });
+
+  card.appendChild(title);
+  card.appendChild(description);
+  card.appendChild(time);
+  card.appendChild(favoriteButton);
+
+  return card;
 }
 
 function findRecipes() {
@@ -101,19 +161,22 @@ function findRecipes() {
   }
 
   const matchingRecipes = recipes
-    .map(recipe => {
-      const matches = recipe.ingredients.filter(item =>
+    .filter(recipe =>
+      recipe.ingredients.some(item =>
         selectedIngredients.includes(item)
-      );
+      )
+    )
+    .sort((a, b) => {
+      const scoreA = a.ingredients.filter(x =>
+        selectedIngredients.includes(x)
+      ).length;
 
-      return {
-        ...recipe,
-        matches: matches.length,
-        missing: recipe.ingredients.length - matches.length
-      };
-    })
-    .filter(recipe => recipe.matches > 0)
-    .sort((a, b) => b.matches - a.matches);
+      const scoreB = b.ingredients.filter(x =>
+        selectedIngredients.includes(x)
+      ).length;
+
+      return scoreB - scoreA;
+    });
 
   if (matchingRecipes.length === 0) {
     container.textContent = "Aucune recette trouvée.";
@@ -121,38 +184,40 @@ function findRecipes() {
   }
 
   matchingRecipes.forEach(recipe => {
-    const card = document.createElement("article");
-    card.className = "recipe-card";
-
-    const image = document.createElement("img");
-    image.src = recipe.image;
-    image.alt = recipe.name;
-    image.loading = "lazy";
-
-    const title = document.createElement("h3");
-    title.textContent = recipe.name;
-
-    const description = document.createElement("p");
-    description.textContent = recipe.description;
-
-    const info = document.createElement("p");
-    info.textContent = "⏱ " + recipe.time + " minutes";
-
-    const ingredientsInfo = document.createElement("p");
-    ingredientsInfo.textContent =
-      recipe.matches + " ingrédients disponibles · " +
-      recipe.missing + " manquants";
-
-    card.append(image, title, description, info, ingredientsInfo);
-    container.appendChild(card);
+    container.appendChild(createRecipeCard(recipe));
   });
+}
 
-  navigateTo("recettes");
+function renderFavorites() {
+  const container = document.getElementById("favoris");
+  if (!container) return;
+
+  let list = container.querySelector(".favorite-list");
+
+  if (!list) {
+    list = document.createElement("div");
+    list.className = "favorite-list";
+    container.appendChild(list);
+  }
+
+  list.innerHTML = "";
+
+  if (favorites.length === 0) {
+    list.textContent = "Tu n'as pas encore de recettes favorites ❤️";
+    return;
+  }
+
+  favorites.forEach(name => {
+    const recipe = recipes.find(item => item.name === name);
+    if (!recipe) return;
+
+    list.appendChild(createRecipeCard(recipe));
+  });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  renderFavorites();
   renderIngredients();
+  renderFavorites();
   updateCount();
 
   const search = document.getElementById("ingredient-search");
@@ -183,92 +248,3 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
-// ===================================
-// SYSTEME DE FAVORIS RECETTEEXPRESS
-// ===================================
-
-let favorites = JSON.parse(
-  localStorage.getItem("recetteExpressFavorites") || "[]"
-);
-
-function saveFavorites() {
-  localStorage.setItem(
-    "recetteExpressFavorites",
-    JSON.stringify(favorites)
-  );
-}
-
-function toggleFavorite(recipeName) {
-  if (favorites.includes(recipeName)) {
-    favorites = favorites.filter(name => name !== recipeName);
-  } else {
-    favorites.push(recipeName);
-  }
-
-  saveFavorites();
-  findRecipes();
-  renderFavorites();
-}
-
-function renderFavorites() {
-  const container = document.getElementById("favoris");
-
-  if (!container) return;
-
-  const oldContent = container.querySelector(".favorite-list");
-
-  if (oldContent) oldContent.remove();
-
-  const list = document.createElement("div");
-  list.className = "favorite-list";
-
-  if (favorites.length === 0) {
-    list.textContent = "Tu n'as pas encore de recettes favorites ❤️";
-  } else {
-    favorites.forEach(name => {
-      const recipe = recipes.find(item => item.name === name);
-
-      if (!recipe) return;
-
-      const card = document.createElement("div");
-      card.className = "recipe-card";
-
-      const title = document.createElement("h3");
-      title.textContent = "❤️ " + recipe.name;
-
-      const description = document.createElement("p");
-      description.textContent = recipe.description;
-
-      const removeButton = document.createElement("button");
-      removeButton.type = "button";
-      removeButton.textContent = "Retirer des favoris";
-
-      removeButton.addEventListener("click", () => {
-        toggleFavorite(name);
-      });
-
-    
-      list.appendChild(card);
-    });
-  }
-const favoriteButton = document.createElement("button");
-
-favoriteButton.type = "button";
-favoriteButton.textContent = favorites.includes(recipe.name)
-  ? "❤️ Retirer des favoris"
-  : "🤍 Ajouter aux favoris";
-
-favoriteButton.addEventListener("click", () => {
-  toggleFavorite(recipe.name);
-});
-  
-card.append(
-  image,
-  title,
-  description,
-  info,
-  ingredientsInfo,
-  favoriteButton
-);
-  container.appendChild(list);
-}
