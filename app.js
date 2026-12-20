@@ -246,10 +246,29 @@ function renderFavorites() {
         toggleFavorite(name);
       });
 
-      card.append(title, description, removeButton);
+    
       list.appendChild(card);
     });
   }
+const favoriteButton = document.createElement("button");
 
+favoriteButton.type = "button";
+
+favoriteButton.textContent = favorites.includes(recipe.name)
+  ? "❤️ Retirer des favoris"
+  : "🤍 Ajouter aux favoris";
+
+favoriteButton.addEventListener("click", () => {
+  toggleFavorite(recipe.name);
+});
+
+card.append(
+  image,
+  title,
+  description,
+  info,
+  ingredientsInfo,
+  favoriteButton
+);
   container.appendChild(list);
 }
