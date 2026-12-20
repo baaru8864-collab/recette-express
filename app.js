@@ -182,3 +182,74 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+// ===================================
+// SYSTEME DE FAVORIS RECETTEEXPRESS
+// ===================================
+
+let favorites = JSON.parse(
+  localStorage.getItem("recetteExpressFavorites") || "[]"
+);
+
+function saveFavorites() {
+  localStorage.setItem(
+    "recetteExpressFavorites",
+    JSON.stringify(favorites)
+  );
+}
+
+function toggleFavorite(recipeName) {
+  if (favorites.includes(recipeName)) {
+    favorites = favorites.filter(name => name !== recipeName);
+  } else {
+    favorites.push(recipeName);
+  }
+
+  saveFavorites();
+  findRecipes();
+  renderFavorites();
+}
+
+function renderFavorites() {
+  const container = document.getElementById("favoris");
+
+  if (!container) return;
+
+  const oldContent = container.querySelector(".favorite-list");
+
+  if (oldContent) oldContent.remove();
+
+  const list = document.createElement("div");
+  list.className = "favorite-list";
+
+  if (favorites.length === 0) {
+    list.textContent = "Tu n'as pas encore de recettes favorites ❤️";
+  } else {
+    favorites.forEach(name => {
+      const recipe = recipes.find(item => item.name === name);
+
+      if (!recipe) return;
+
+      const card = document.createElement("div");
+      card.className = "recipe-card";
+
+      const title = document.createElement("h3");
+      title.textContent = "❤️ " + recipe.name;
+
+      const description = document.createElement("p");
+      description.textContent = recipe.description;
+
+      const removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.textContent = "Retirer des favoris";
+
+      removeButton.addEventListener("click", () => {
+        toggleFavorite(name);
+      });
+
+      card.append(title, description, removeButton);
+      list.appendChild(card);
+    });
+  }
+
+  container.appendChild(list);
+}
