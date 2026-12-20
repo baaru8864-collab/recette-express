@@ -1,1 +1,22 @@
+json
 
+{
+  "name": "RecetteExpress",
+  "short_name": "RecetteExpress",
+  "description": "Trouve des recettes avec les ingrédients de ton frigo.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fffdf5",
+  "theme_color": "#58765c",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
