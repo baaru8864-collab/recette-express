@@ -1,1 +1,97 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#58765c">
+  <meta name="description" content="Trouve des recettes avec les ingrédients de ton frigo.">
+  <title>RecetteExpress - Cuisine facile</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <main class="app">
+
+    <header class="header">
+      <div>
+        <div class="logo">🍅 RecetteExpress</div>
+        <div class="tagline">Ton frigo, tes recettes !</div>
+      </div>
+      <div style="font-size:30px">👨‍🍳</div>
+    </header>
+
+    <section class="hero">
+      <h1>Bonjour ! Qu'est-ce qu'on mange aujourd'hui ?</h1>
+      <p>Découvre de délicieuses recettes avec ce que tu as déjà chez toi.</p>
+      <button class="primary-btn"
+        onclick="document.getElementById('mon-frigo').scrollIntoView({behavior:'smooth'})">
+        🥕 Découvrir mes recettes
+      </button>
+    </section>
+
+    <section id="mon-frigo">
+      <h2 class="section-title">🧊 Qu'as-tu dans ton frigo ?</h2>
+
+      <input
+        id="ingredient-search"
+        class="search"
+        type="search"
+        placeholder="Rechercher un ingrédient..."
+      >
+
+      <div id="ingredient-list" class="ingredients"></div>
+
+      <p>
+        Ingrédients sélectionnés :
+        <strong id="selected-count">0</strong>
+      </p>
+
+      <button id="find-recipes" class="primary-btn"
+        style="width:100%">
+        🍳 Trouver mes recettes
+      </button>
+    </section>
+
+    <section id="recettes">
+      <h2 class="section-title">🍽️ Tes recettes</h2>
+      <div id="recipe-list">
+        Sélectionne tes ingrédients pour découvrir des recettes !
+      </div>
+    </section>
+
+    <section id="courses">
+      <h2 class="section-title">🛒 Ma liste de courses</h2>
+      <p>Retrouve bientôt ici les ingrédients qu'il te manque.</p>
+    </section>
+
+    <section id="favoris">
+      <h2 class="section-title">❤️ Mes recettes préférées</h2>
+      <p>Retrouve bientôt ici tes recettes favorites.</p>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <button onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      🏠<br>Accueil
+    </button>
+    <button onclick="document.getElementById('mon-frigo').scrollIntoView({behavior:'smooth'})">
+      🧊<br>Mon frigo
+    </button>
+    <button onclick="document.getElementById('recettes').scrollIntoView({behavior:'smooth'})">
+      🍳<br>Recettes
+    </button>
+    <button onclick="document.getElementById('courses').scrollIntoView({behavior:'smooth'})">
+      🛒<br>Courses
+    </button>
+    <button onclick="document.getElementById('favoris').scrollIntoView({behavior:'smooth'})">
+      ❤️<br>Favoris
+    </button>
+  </nav>
+
+</body>
+</html>
+
