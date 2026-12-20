@@ -151,6 +151,7 @@ function findRecipes() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  renderFavorites();
   renderIngredients();
   updateCount();
 
