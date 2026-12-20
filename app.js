@@ -254,7 +254,6 @@ function renderFavorites() {
 const favoriteButton = document.createElement("button");
 
 favoriteButton.type = "button";
-
 favoriteButton.textContent = favorites.includes(recipe.name)
   ? "❤️ Retirer des favoris"
   : "🤍 Ajouter aux favoris";
